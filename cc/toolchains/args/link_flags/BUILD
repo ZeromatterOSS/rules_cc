@@ -5,6 +5,12 @@ load("//cc/toolchains:feature_set.bzl", "cc_feature_set")
 load("//cc/toolchains:nested_args.bzl", "cc_nested_args")
 load("//cc/toolchains/impl:args_for_compiler.bzl", "cc_args_for_compiler")
 
+# :build_interface_libraries_feature and :dynamic_library_linker_tool_feature are
+# deliberately absent: hermetic-llvm's toolchain overrides both legacy features
+# itself (@llvm//toolchain/features/interface_libraries) with an env-var protocol
+# its link wrapper needs to emit ELF/TBD interface libraries, and a legacy feature
+# can only be overridden once per toolchain. The targets stay defined so this
+# branch keeps rebasing cleanly onto bazelbuild/rules_cc#561.
 cc_feature_set(
     name = "feature",
     all_of = [
@@ -12,8 +18,6 @@ cc_feature_set(
         ":legacy_link_flags_feature",
         ":output_link_flags_feature",
         ":linker_subsystem_flag_feature",
-        ":build_interface_libraries_feature",
-        ":dynamic_library_linker_tool_feature",
     ],
     visibility = ["//visibility:public"],
 )
