@@ -1,4 +1,3 @@
-load("//cc/toolchains:feature.bzl", "cc_feature")
 load("//cc/toolchains:feature_set.bzl", "cc_feature_set")
 
 package(default_visibility = ["//visibility:public"])
@@ -31,7 +30,17 @@ cc_feature_set(
         "//cc/toolchains/args/soname_flags:feature",
         "//cc/toolchains/args/static_libgcc:feature",
         "//cc/toolchains/args/include_flags:feature",
+        "//cc/toolchains/args/windows:def_file_feature",
+        "//cc/toolchains/args/windows:default_compile_flags_feature",
+        "//cc/toolchains/args/windows:default_cpp_std_feature",
+        "//cc/toolchains/args/windows:cpp20_module_compile_flags_feature",
+        "//cc/toolchains/args/windows:determinism_feature",
+        "//cc/toolchains/args/windows:nologo_feature",
+        "//cc/toolchains/args/windows:windows_machine_flags_feature",
+        "//cc/toolchains/args/windows:remove_unreferenced_code_feature",
+        "//cc/toolchains/args/windows:ignore_noisy_warnings_feature",
         "//cc/toolchains/args/fission_flags:feature",
+        "//cc/toolchains/args/windows:dynamic_link_msvcrt_feature",
         "//cc/toolchains/args/link_flags:feature",
         "//cc/toolchains/args/linkstamp_flags:feature",
         "//cc/toolchains/args/library_search_directories:feature",
@@ -40,9 +49,11 @@ cc_feature_set(
         # NOTE: This should come below default flags so user flags can override them
         "//cc/toolchains/args/compile_flags:feature",
 
-        # NOTE: This should come after user compile flags since some flags need to be added before the input file (e.g., -x lang)
-        "//cc/toolchains/args/compiler_input_flags:feature",
+        # NOTE: compiler_input_flags comes after user compile flags because some flags
+        # must precede the input file (e.g. -x lang), and after compiler_output_flags
+        # because the ml.exe assembler requires the inputs to follow the outputs.
         "//cc/toolchains/args/compiler_output_flags:feature",
+        "//cc/toolchains/args/compiler_input_flags:feature",
     ],
 )
 

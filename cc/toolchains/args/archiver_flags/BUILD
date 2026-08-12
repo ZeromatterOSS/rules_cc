@@ -4,6 +4,7 @@ load("//cc/toolchains:args.bzl", "cc_args")
 load("//cc/toolchains:args_list.bzl", "cc_args_list")
 load("//cc/toolchains:feature.bzl", "cc_feature")
 load("//cc/toolchains:nested_args.bzl", "cc_nested_args")
+load("//cc/toolchains/impl:args_for_compiler.bzl", "cc_args_for_compiler")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -44,7 +45,9 @@ cc_args_list(
     name = "archiver_flags",
     args = [
         ":create_static_archive",
+        ":create_static_archive_windows",
         ":output_execpath",
+        ":output_execpath_windows",
         ":objc_fully_link_archive_path",
         ":libraries_to_link",
         ":objc_fully_link_objc_library_exec_paths",
@@ -54,7 +57,7 @@ cc_args_list(
     visibility = ["//visibility:public"],
 )
 
-cc_args(
+cc_args_for_compiler(
     name = "create_static_archive",
     actions = ["//cc/toolchains/actions:ar_actions"],
     args = select({
@@ -65,15 +68,46 @@ cc_args(
         ],
         "//conditions:default": ["rcsD"],
     }),
+    exclude_compilers = [
+        "msvc-cl",
+        "clang-cl",
+    ],
 )
 
-cc_args(
+cc_args_for_compiler(
+    name = "create_static_archive_windows",
+    actions = ["//cc/toolchains/actions:cpp_link_static_library"],
+    args = [],
+    compilers = [
+        "msvc-cl",
+        "clang-cl",
+    ],
+    requires_not_none = "//cc/toolchains/variables:output_execpath",
+)
+
+cc_args_for_compiler(
     name = "output_execpath",
     actions = ["//cc/toolchains/actions:cpp_link_static_library"],
     args = select({
         ":use_libtool_on_apple_setting": ["-o"],
         "//conditions:default": [],
     }) + ["{output_execpath}"],
+    exclude_compilers = [
+        "msvc-cl",
+        "clang-cl",
+    ],
+    format = {"output_execpath": "//cc/toolchains/variables:output_execpath"},
+    requires_not_none = "//cc/toolchains/variables:output_execpath",
+)
+
+cc_args_for_compiler(
+    name = "output_execpath_windows",
+    actions = ["//cc/toolchains/actions:cpp_link_static_library"],
+    args = ["/OUT:{output_execpath}"],
+    compilers = [
+        "msvc-cl",
+        "clang-cl",
+    ],
     format = {"output_execpath": "//cc/toolchains/variables:output_execpath"},
     requires_not_none = "//cc/toolchains/variables:output_execpath",
 )

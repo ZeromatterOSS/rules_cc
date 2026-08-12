@@ -1,17 +1,18 @@
-load("//cc/toolchains:args.bzl", "cc_args")
 load("//cc/toolchains:feature.bzl", "cc_feature")
+load("//cc/toolchains/impl:args_for_compiler.bzl", "cc_args_for_compiler")
 
 cc_feature(
     name = "feature",
     args = [
         ":flags",
+        ":flags_windows",
         ":header_parsing_args",
     ],
     overrides = "//cc/toolchains/features/legacy:compiler_input_flags",
     visibility = ["//visibility:public"],
 )
 
-cc_args(
+cc_args_for_compiler(
     name = "flags",
     actions = [
         "//cc/toolchains/actions:compile_actions_without_header_parsing",
@@ -20,6 +21,28 @@ cc_args(
     args = [
         "-c",
         "{source_file}",
+    ],
+    exclude_compilers = [
+        "msvc-cl",
+        "clang-cl",
+    ],
+    format = {"source_file": "//cc/toolchains/variables:source_file"},
+    requires_not_none = "//cc/toolchains/variables:source_file",
+)
+
+cc_args_for_compiler(
+    name = "flags_windows",
+    actions = [
+        "//cc/toolchains/actions:compile_actions_without_header_parsing",
+        "//cc/toolchains/actions:cpp20_module_actions",
+    ],
+    args = [
+        "/c",
+        "{source_file}",
+    ],
+    compilers = [
+        "msvc-cl",
+        "clang-cl",
     ],
     format = {"source_file": "//cc/toolchains/variables:source_file"},
     requires_not_none = "//cc/toolchains/variables:source_file",
